@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>AWDL Toggle</title>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <welcome file="Welcome.html" mime-type="text/html"/>
+    <conclusion file="Conclusion.html" mime-type="text/html"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="14.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="app"/>
+    </choices-outline>
+    <choice id="app" title="AWDL Toggle" visible="false">
+        <pkg-ref id="local.nicolas.AWDLToggle.pkg"/>
+    </choice>
+    <pkg-ref id="local.nicolas.AWDLToggle.pkg" onConclusion="None">AWDLToggle.pkg</pkg-ref>
+    <pkg-ref id="local.nicolas.AWDLToggle.pkg">
+        <must-close>
+            <app id="local.nicolas.AWDLToggle"/>
+        </must-close>
+    </pkg-ref>
+</installer-gui-script>

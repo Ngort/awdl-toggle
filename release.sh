@@ -92,3 +92,4 @@ done
 cp "$stage/$asset" build/
 (cd build && shasum -a 256 "$asset" > "$asset.sha256" && shasum -a 256 -c "$asset.sha256")
 echo "Built build/$asset"
+./installer.sh

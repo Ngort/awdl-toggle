@@ -4,9 +4,14 @@ A macOS menu bar app that temporarily turns off Apple Wireless Direct Link (AWDL
 
 **[Download AWDL Toggle for macOS](https://github.com/Ngort/awdl-toggle/releases/latest)** · Apple silicon and Intel · macOS 14 or later
 
-Choose the **universal ZIP** under Assets, unzip it, and move **AWDL Toggle.app** to Applications before opening it. No compiler or developer account is needed. Follow the [one-time helper setup](#one-time-approval) below.
+Choose one download under **Assets**. Both contain the same app.
 
-The community download is self-signed and hasn't been notarized by Apple. macOS may block it on first launch. Review [Apple’s guidance on opening downloaded apps](https://support.apple.com/en-us/102445) before deciding whether to open it. The release includes a SHA-256 checksum. Managed Macs may restrict unnotarized apps or background helpers.
+- **Installer (.pkg)** — Open the package and follow the prompts to install AWDL Toggle in Applications for all users. Administrator approval is required.
+- **ZIP** — Unzip and move AWDL Toggle.app to Applications yourself.
+
+Open the app from Applications and complete the [one-time helper setup](#one-time-approval). No compiler or developer account is needed. If you already have this version installed, you can skip the installer.
+
+The installer is unsigned. The app is self-signed and has not been notarized by Apple. macOS may block installation or first launch. Review [Apple’s guidance on opening downloaded apps](https://support.apple.com/en-us/102445) before proceeding. Each download includes a separate SHA-256 checksum. Managed Macs may restrict unnotarized apps or background helpers.
 
 <img src="docs/menu.png" alt="AWDL Toggle in Automatic mode with PS Remote Play running" width="348">
 
@@ -71,7 +76,9 @@ Run `./test.sh --session` on macOS. The tests cover game metadata, focus and net
 
 ## Packaging a community build
 
-Run `./release.sh` on a Mac with the Swift 6 toolchain to create a universal ZIP and checksum under `build/`. This script uses an isolated temporary keychain and a fresh self-signed certificate. It removes the keychain after packaging and verifies both executable architectures and signing requirements after extraction. Each build has a different signing identity. Before updating, remove the previous helper registration, quit the app, then register the new helper after replacing the app.
+Run `./release.sh` on a Mac with the Swift 6 toolchain to create a universal ZIP, a macOS installer and SHA-256 checksums under `build/`. This script uses an isolated temporary keychain and a fresh self-signed certificate. It removes the keychain after packaging and verifies both executable architectures and signing requirements after extraction. Each build has a different signing identity. Before updating, remove the previous helper registration, quit the app, then register the new helper after replacing the app.
+
+To package an existing release without changing its signing identity, put the matching ZIP and its `.zip.sha256` file in `build/` and run `./installer.sh`. It checks the ZIP, validates both executables, builds a script-free installer, expands the result, and compares the installed files with the ZIP. The installer leaves helper registration to the app.
 
 ## Inspiration
 
