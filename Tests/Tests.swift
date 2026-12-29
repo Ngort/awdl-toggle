@@ -68,6 +68,10 @@ import Darwin
 
     static func testSession() throws {
         let listener = NSXPCListener.anonymous()
+        #if COMMUNITY_RELEASE && TESTING
+        let requirement = GuardService.requirement(GuardService.app + ".ConnectionTest")
+        listener.setConnectionCodeSigningRequirement(requirement)
+        #endif
         let server = GuardServer()
         server.start(listener: listener)
         defer { listener.invalidate() }
@@ -80,6 +84,9 @@ import Darwin
         }
         for _ in 0..<2 {
             let channel = NSXPCConnection(listenerEndpoint: listener.endpoint)
+            #if COMMUNITY_RELEASE && TESTING
+            channel.setCodeSigningRequirement(requirement)
+            #endif
             channel.remoteObjectInterface = NSXPCInterface(with: GuardProtocol.self)
             channel.resume()
             let helper = channel.remoteObjectProxy as! GuardProtocol

@@ -2,6 +2,12 @@
 
 A macOS menu bar app that temporarily turns off Apple Wireless Direct Link (AWDL) while you play. It can help with periodic Wi-Fi stutter during game streaming. **PS Remote Play is included by default.**
 
+**[Download AWDL Toggle for macOS](https://github.com/Ngort/awdl-toggle/releases/latest)** · Apple silicon and Intel · macOS 14 or later
+
+Choose the **universal ZIP** under Assets, unzip it, and move **AWDL Toggle.app** to Applications before opening it. No compiler or developer account is needed. Follow the [one-time helper setup](#one-time-approval) below.
+
+The community download is self-signed and hasn't been notarized by Apple. macOS may block it on first launch. Review [Apple’s guidance on opening downloaded apps](https://support.apple.com/en-us/102445) before deciding whether to open it. The release includes a SHA-256 checksum. Managed Macs may restrict unnotarized apps or background helpers.
+
 <img src="docs/menu.png" alt="AWDL Toggle in Automatic mode with PS Remote Play running" width="348">
 
 ## Which games does it recognize?
@@ -19,9 +25,9 @@ Use **Add App…** for streaming clients, games without those flags, or games th
 
 When neither rule applies, the helper restores AWDL if it turned it off. **Keep off** overrides the rules until you change modes or quit. **Disabled** releases control and stays disabled across launches.
 
-## Build and install
+## Build from source (optional)
 
-This is a source build for personal use. You’ll need macOS 14 or newer, Swift 6, Apple’s command line tools, and an Apple Development signing identity in your keychain. The app and its helper both use that identity. If you have multiple certificates, set `SIGN_IDENTITY` to the one you want to use.
+For a local development build, you’ll need macOS 14 or newer, Swift 6, Apple’s command line tools, and an Apple Development signing identity in your keychain. The app and its helper both use that identity. If you have multiple certificates, set `SIGN_IDENTITY` to the one you want to use.
 
 For a first install, run the following in Terminal.
 
@@ -49,7 +55,7 @@ The approval persists across ordinary launches. Moving the app, replacing its he
 
 The controller outline means `awdl0` is up. A filled controller means it’s down. An exclamation mark indicates an interface or helper error.
 
-A bundled LaunchDaemon registered through [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice) starts on demand. The menu app and helper check each other’s signing team and identifier over XPC. The helper checks the console user and accepts only hold or release requests. No passwords are stored.
+A bundled LaunchDaemon registered through [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice) starts on demand. The menu app and helper check each other’s bundle identifier and signing identity over XPC. The community build pins the certificate shared by that release. Local development builds check the Apple signing team. The helper checks the console user and accepts only hold or release requests. No passwords are stored.
 
 While a hold is active, the helper checks the UP flag on `awdl0` every half second. It releases the hold on disconnect or loss of heartbeats and exits shortly after the last app connection closes. It leaves an initially down interface alone unless macOS brings it up during play.
 
@@ -60,6 +66,10 @@ To check the interface, run `/sbin/ifconfig awdl0 | head -1` and look for the UP
 ## Tests
 
 Run `./test.sh --session` on macOS. The tests cover game metadata, focus and network changes, saved apps, mode selection, interface restoration and XPC reconnection. They use a simulated interface and an anonymous listener, so they don’t require administrator access or change network settings.
+
+## Packaging a community build
+
+Run `./release.sh` on a Mac with the Swift 6 toolchain to create a universal ZIP and checksum under `build/`. This script uses an isolated temporary keychain and a fresh self-signed certificate. It removes the keychain after packaging and verifies both executable architectures and signing requirements after extraction. Each build has a different signing identity. Before updating, remove the previous helper registration, quit the app, then register the new helper after replacing the app.
 
 ## Inspiration
 
