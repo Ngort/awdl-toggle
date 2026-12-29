@@ -1,0 +1,66 @@
+# AWDL Toggle
+
+A macOS menu bar app that temporarily turns off Apple Wireless Direct Link (AWDL) while you play. It can help with periodic Wi-Fi stutter during game streaming. **PS Remote Play is included by default.**
+
+<img src="docs/menu.png" alt="AWDL Toggle in Automatic mode with PS Remote Play running" width="348">
+
+## Which games does it recognize?
+
+In **Automatic** mode, two rules work together.
+
+| Rule | When AWDL stays off |
+| --- | --- |
+| Automatically recognized games | While a game is frontmost and the network path uses Wi-Fi |
+| Added Apps | While any app on the list is running, including in the background |
+
+Games qualify automatically if their Info.plist has `LSApplicationCategoryType` set to `public.app-category.games` or `LSSupportsGameMode` set to true. These games don’t need to appear in **Added Apps**.
+
+Use **Add App…** for streaming clients, games without those flags, or games that should stay covered when you switch windows. The list is local to your Mac and matches apps by bundle identifier. The minus button removes the override. PS Remote Play uses `com.playstation.RemotePlay`. Quit it with Command-Q when you’re done, since closing the window can leave it running.
+
+When neither rule applies, the helper restores AWDL if it turned it off. **Keep off** overrides the rules until you change modes or quit. **Disabled** releases control and stays disabled across launches.
+
+## Build and install
+
+This is a source build for personal use. You’ll need macOS 14 or newer, Swift 6, Apple’s command line tools, and an Apple Development signing identity in your keychain. The app and its helper both use that identity. If you have multiple certificates, set `SIGN_IDENTITY` to the one you want to use.
+
+For a first install, run the following in Terminal.
+
+```sh
+git clone https://github.com/Ngort/awdl-toggle.git
+cd awdl-toggle
+./build.sh
+mkdir -p "$HOME/Applications"
+ditto --noextattr --norsrc "build/AWDL Toggle.app" "$HOME/Applications/AWDL Toggle.app"
+open "$HOME/Applications/AWDL Toggle.app"
+```
+
+If you already have a copy installed, remove its helper registration and quit the app before replacing it.
+
+## One-time approval
+
+1. Click the controller with Wi-Fi waves in the menu bar. Choose **Register Helper**.
+2. If approval is pending, choose **Open System Settings…**.
+3. Under **General → Login Items → Background App Activity**, enable **AWDL Toggle** and authenticate if macOS asks. On some macOS versions the section is called **Allow in the Background**.
+4. Reopen the menu and look for **Helper connected**. The separate **Open at Login** switch is optional.
+
+The approval persists across ordinary launches. Moving the app, replacing its helper, or revoking permission can require registration again. To uninstall, turn off **Open at Login**, choose **Manage → Remove Helper Registration**, quit, and move the app to the Trash.
+
+## How it works
+
+The controller outline means `awdl0` is up. A filled controller means it’s down. An exclamation mark indicates an interface or helper error.
+
+A bundled LaunchDaemon registered through [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice) starts on demand. The menu app and helper check each other’s signing team and identifier over XPC. The helper checks the console user and accepts only hold or release requests. No passwords are stored.
+
+While a hold is active, the helper checks the UP flag on `awdl0` every half second. It releases the hold on disconnect or loss of heartbeats and exits shortly after the last app connection closes. It leaves an initially down interface alone unless macOS brings it up during play.
+
+**AirDrop, Handoff and Sidecar can be unavailable while AWDL is off.** Avoid running multiple AWDL utilities together. AWDL Toggle stands by when it detects AWDL Control. If that happens after signing in, check whether the older app is set to open at login.
+
+To check the interface, run `/sbin/ifconfig awdl0 | head -1` and look for the UP flag. If AWDL stays down after an abnormal shutdown, quit any AWDL utilities and run `sudo /sbin/ifconfig awdl0 up` to restore it.
+
+## Tests
+
+Run `./test.sh --session` on macOS. The tests cover game metadata, focus and network changes, saved apps, mode selection, interface restoration and XPC reconnection. They use a simulated interface and an anonymous listener, so they don’t require administrator access or change network settings.
+
+## Inspiration
+
+[AWDL Control](https://github.com/james-howard/AWDLControl) inspired the frontmost-game rules and menu bar workflow. [awdl-guard](https://github.com/stefanrenne/awdl-guard) inspired support for keeping AWDL off while a streaming client is open.
