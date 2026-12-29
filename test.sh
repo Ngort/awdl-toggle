@@ -11,3 +11,5 @@ swiftc -D TESTING -Xcc -DTESTING -import-objc-header Guard/Guard.h Sources/Games
     Guard/Protocol.swift Guard/Daemon.swift Tests/Tests.swift build/tests/Team.swift \
     build/tests/MockGuard.o -o build/tests/check
 build/tests/check "$@"
+swiftc Sources/ControllerIcon.swift Tests/Icons.swift -o build/tests/icons
+build/tests/icons "$@"

@@ -18,6 +18,7 @@ import AppKit
                 window.appearance = NSAppearance(named: .darkAqua)
                 model.registration = .enabled
                 model.connected = true
+                model.gameActive = true
                 model.conflict = false
                 model.running = [.remote]
                 model.state = 0

@@ -44,7 +44,7 @@ If you already have a copy installed, remove its helper registration and quit th
 
 ## One-time approval
 
-1. Click the controller with Wi-Fi waves in the menu bar. Choose **Register Helper**.
+1. Click the menu bar icon with Wi-Fi waves. Choose **Register Helper**.
 2. If approval is pending, choose **Open System Settings…**.
 3. Under **General → Login Items → Background App Activity**, enable **AWDL Toggle** and authenticate if macOS asks. On some macOS versions the section is called **Allow in the Background**.
 4. Reopen the menu and look for **Helper connected**. The separate **Open at Login** switch is optional.
@@ -53,7 +53,9 @@ The approval persists across ordinary launches. Moving the app, replacing its he
 
 ## How it works
 
-The controller outline means `awdl0` is up. A filled controller means it’s down. An exclamation mark indicates an interface or helper error.
+A laptop with Wi-Fi waves means AWDL is on. The controller turns green when Automatic mode is keeping AWDL off for a game or an added app. A monochrome controller means AWDL is off without an active game rule, including when you select **Keep off**. An exclamation mark indicates an interface or helper error.
+
+<img src="docs/icons.png" alt="Light and dark menu bars showing a laptop for AWDL on, a green controller for game mode and a monochrome controller for Keep off" width="366">
 
 A bundled LaunchDaemon registered through [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice) starts on demand. The menu app and helper check each other’s bundle identifier and signing identity over XPC. The community build pins the certificate shared by that release. Local development builds check the Apple signing team. The helper checks the console user and accepts only hold or release requests. No passwords are stored.
 

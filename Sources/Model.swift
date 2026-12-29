@@ -22,6 +22,7 @@ final class Model: NSObject, ObservableObject {
     @Published var conflict = false
     @Published var registration: SMAppService.Status = .notRegistered
     @Published var connected = false
+    @Published var gameActive = false
     private var nextCheck: TimeInterval = 0
     var pending: Bool { registration != .enabled }
     @Published var problem: String?
@@ -127,6 +128,8 @@ final class Model: NSObject, ObservableObject {
         }
         if !pending { session.update(hold: hold) }
         if connected != session.connected { connected = session.connected }
+        let activeGame = mode == .automatic && hold && state == 0 && session.confirmedHold
+        if gameActive != activeGame { gameActive = activeGame }
         if problem != session.failure { problem = session.failure }
         onChange?()
     }

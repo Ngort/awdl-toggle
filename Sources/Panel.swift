@@ -6,6 +6,7 @@ struct Panel: View {
     var choose: () -> Void
     private var accent: Color {
         if (model.conflict && model.mode != .disabled) || model.problem != nil || model.pending || model.state < 0 { return Color(red: 1, green: 0.77, blue: 0.38) }
+        if model.gameActive { return Color(red: 0.27, green: 0.94, blue: 0.48) }
         return model.state == 0 ? Color(red: 0.39, green: 0.96, blue: 0.77) : Color(red: 0.45, green: 0.84, blue: 1)
     }
 
@@ -23,7 +24,7 @@ struct Panel: View {
             if model.pending {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(model.registration == .requiresApproval
-                         ? "In Login Items & Extensions, allow AWDL Toggle to run in the background."
+                         ? "In Login Items, enable AWDL Toggle under Background App Activity."
                          : "Register the helper once so AWDL Toggle can manage awdl0 across launches.")
                         .font(.callout).fixedSize(horizontal: false, vertical: true)
                     Button(model.registration == .requiresApproval ? "Open System Settings…" : "Register Helper") {
@@ -124,7 +125,7 @@ struct Panel: View {
                     Circle().stroke(accent.opacity(0.32 - Double(index) * 0.075), lineWidth: 1)
                         .frame(width: CGFloat(44 + index * 22), height: CGFloat(44 + index * 22))
                 }
-                Image(nsImage: (model.state == 0 ? ControllerIcon.filled : .outline).image)
+                Image(nsImage: (model.state == 0 ? ControllerIcon.filled : .laptop).image)
                     .renderingMode(.template).foregroundStyle(accent)
             }.frame(width: 56, height: 56)
         }.padding(.horizontal, 16).frame(height: 88).foregroundStyle(.white)

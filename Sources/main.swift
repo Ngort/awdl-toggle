@@ -37,13 +37,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func updateIcon() {
-        let symbol: ControllerIcon = model.problem != nil || model.state < 0 ? .warning :
-            (model.state == 0 ? .filled : .outline)
+        guard let button = item.button else { return }
+        let dark = button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let symbol = ControllerIcon.status(state: model.state, problem: model.problem != nil,
+                                           gameActive: model.gameActive, darkBar: dark)
         if symbol != lastSymbol {
-            item.button?.image = symbol.image
+            button.image = symbol.image
             lastSymbol = symbol
         }
-        item.button?.toolTip = "AWDL Toggle — " + model.title + " · " + model.detail
+        let label = model.gameActive ? "AWDL Toggle — Game mode active" : "AWDL Toggle"
+        button.toolTip = label + " · " + model.title + " · " + model.detail
+        button.setAccessibilityLabel(button.toolTip)
     }
 
     @objc func toggle() {

@@ -11,6 +11,7 @@ final class Session {
     private var awaitingSince: TimeInterval?
     private(set) var failure: String?
     private(set) var connected = false
+    private(set) var confirmedHold = false
 
     func shutdown() {
         generation += 1
@@ -18,6 +19,7 @@ final class Session {
         channel = nil
         lastRequest = nil
         connected = false
+        confirmedHold = false
         awaitingSince = nil
     }
 
@@ -58,6 +60,7 @@ final class Session {
             channel = connection
         }
         if hold == lastRequest && (!hold || awaitingSince != nil) { return }
+        if lastRequest != hold { confirmedHold = false }
         lastRequest = hold
         awaitingSince = now
         sequence += 1
@@ -71,6 +74,7 @@ final class Session {
                 self.awaitingSince = nil
                 if result == 0 {
                     self.connected = true
+                    self.confirmedHold = hold
                 } else {
                     self.failed(current, "Couldn’t update awdl0 (error \(result)).")
                 }
